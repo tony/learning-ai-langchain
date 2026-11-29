@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 
 from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage
 
 from .agent import create_react_graph
 
@@ -19,7 +20,7 @@ def main() -> None:
 
     graph = create_react_graph()
     result = graph.invoke(
-        {"messages": [{"role": "user", "content": query}]},
+        {"messages": [HumanMessage(content=query)]},
     )
 
     for message in result["messages"]:

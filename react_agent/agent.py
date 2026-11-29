@@ -48,7 +48,7 @@ def create_agent(
         A compiled LangGraph agent.
     """
     if model is None:
-        model = ChatAnthropic(model="claude-sonnet-4-5")
+        model = ChatAnthropic.model_validate({"model": "claude-sonnet-4-5"})
     return create_react_agent(model, [search])
 
 

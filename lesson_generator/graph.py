@@ -21,7 +21,8 @@ from lesson_generator.state import LessonGeneratorInput, LessonGeneratorState
 _RetryRoute = t.Literal["write_output", "fix_lesson"]
 
 
-type LessonGraph = CompiledStateGraph[LessonGeneratorState]
+type LessonInput = LessonGeneratorInput | LessonGeneratorState
+type LessonGraph = CompiledStateGraph[LessonGeneratorState, None, LessonInput]
 
 
 def _should_retry(state: LessonGeneratorState) -> _RetryRoute:
@@ -62,7 +63,9 @@ def _build_graph(
     generate_lesson = make_generate_node(model)
     fix_lesson = make_fix_node(model)
 
-    graph = StateGraph(LessonGeneratorState, input_schema=LessonGeneratorInput)
+    graph: StateGraph[LessonGeneratorState, None, LessonInput] = StateGraph(
+        LessonGeneratorState, input_schema=LessonGeneratorInput
+    )
     graph.add_node("load_context", load_context)
     graph.add_node("generate_lesson", generate_lesson)
     graph.add_node("validate_lesson", validate_lesson)
@@ -92,5 +95,5 @@ def create_lesson_graph() -> LessonGraph:
     CompiledStateGraph
         Compiled LangGraph ready for invocation.
     """
-    model = ChatAnthropic(model="claude-sonnet-4-5")
+    model = ChatAnthropic.model_validate({"model": "claude-sonnet-4-5"})
     return _build_graph(model)
