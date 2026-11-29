@@ -54,7 +54,7 @@ class DomainConfig(BaseModel):
     source_refs : dict[str, str]
         Mapping of reference names to paths for source material.
     strict_mypy : bool
-        Whether to run mypy in strict mode for validation.
+        Require annotated functions and stricter ty diagnostics in generated lessons.
     doctest_strategy : str
         How to handle doctests: ``"deterministic"``, ``"ellipsis"``,
         or ``"skip"``.

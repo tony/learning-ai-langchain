@@ -66,7 +66,7 @@ $ uv run python -m lesson_generator \
 ```
 
 The graph asks the model to draft a lesson, then validates the result —
-`ruff format`, `ruff check`, `mypy`, and `pytest --doctest-modules` — retrying
+`ruff format`, `ruff check`, `ty check`, and `pytest --doctest-modules` — retrying
 up to `--max-retries` times (default 3, maximum 10). On success the lesson is
 written under the domain's lesson directory, numbered one past the highest
 existing lesson; it refuses to overwrite an existing file unless `--force` is

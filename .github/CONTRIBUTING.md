@@ -48,7 +48,7 @@ $ uv run ruff check . --fix --show-fixes
 Type-check:
 
 ```console
-$ uv run mypy lesson_generator react_agent
+$ uv run ty check
 ```
 
 Test:
@@ -59,7 +59,7 @@ $ uv run pytest
 
 Each has a `just` shortcut (`just fmt`, `just lint`, `just lint-fix`,
 `just typecheck`, `just test`) in the `justfile`. CI
-(`.github/workflows/ci.yml`) runs the check forms of all four on Python 3.15,
+(`.github/workflows/ci.yml`) runs the check forms of all four on Python 3.13 and 3.15,
 after cloning LangChain and LangGraph into the sibling layout above at the
 commits pinned in the workflow, and installs `uv.lock` as is
 (`uv sync --frozen`). Move those pins whenever `uv.lock` is re-resolved
@@ -108,7 +108,7 @@ and no key are needed. `asyncio_mode = "auto"` in `pyproject.toml` means an
 - `--strict-markers` is set, so a new `@pytest.mark.foo` needs a matching
   entry in `pyproject.toml` before it will collect.
 
-`tests/test_tools.py`'s `validate_in_temp` tests shell out to `ruff`, `mypy`,
+`tests/test_tools.py`'s `validate_in_temp` tests shell out to `ruff`, `ty`,
 and `pytest` as subprocesses (the same pipeline the tool runs on generated
 lessons); those binaries come from this project's own `dev` dependency group,
 so no extra setup is needed beyond `uv sync`.

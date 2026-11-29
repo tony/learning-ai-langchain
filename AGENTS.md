@@ -15,7 +15,7 @@ was asked for.
 | `react_agent/`               | ReAct agent (`create_agent`, `create_react_graph`) with one tool         |
 | `lesson_generator/`           | Graph that generates, validates, and writes a lesson for a domain        |
 | `lesson_generator/domains.py` | Registry of domains (`dsa`, `asyncio`) and their target project paths    |
-| `lesson_generator/tools.py`   | File I/O and `validate_in_temp`, the ruff/mypy/pytest validation pipeline |
+| `lesson_generator/tools.py`   | File I/O and `validate_in_temp`, the Ruff/ty/pytest validation pipeline |
 | `lesson_generator/templates/` | Built-in `.tmpl` fallback lesson template per pedagogy style             |
 | `tests/`                      | pytest suite for both packages                                          |
 | `langgraph.json`              | LangGraph dev server config; registers both graphs                      |

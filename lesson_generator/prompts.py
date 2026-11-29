@@ -16,7 +16,7 @@ GENERATE_LESSON_PROMPT = ChatPromptTemplate.from_messages(
                 "`import pathlib`, etc.\n"
                 "- Exception: `from dataclasses import dataclass, field` is OK\n"
                 "- NumPy-style docstrings on all public functions\n"
-                "- Type hints on all functions (mypy --strict compatible)\n"
+                "- Type hints on all functions\n"
                 "- Include doctests in Examples sections\n"
                 "- Ensure `pytest --doctest-modules` passes\n"
                 "- Keep lessons self-contained and runnable\n"
@@ -55,7 +55,7 @@ FIX_LESSON_PROMPT = ChatPromptTemplate.from_messages(
                 "- `from __future__ import annotations` at the top\n"
                 "- Namespace imports for stdlib\n"
                 "- NumPy-style docstrings\n"
-                "- Type hints (mypy --strict compatible)\n"
+                "- Type hints\n"
                 "- Doctests must pass under `pytest --doctest-modules`\n"
             ),
         ),

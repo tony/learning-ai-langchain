@@ -16,7 +16,7 @@ lint-fix:
 
 # Run type checker
 typecheck:
-    uv run mypy lesson_generator react_agent
+    uv run ty check
 
 # Format code
 fmt:

@@ -158,8 +158,25 @@ def test_validate_in_temp_valid_code() -> None:
     assert "compile" in result.tools_run
     assert "ruff_format" in result.tools_run
     assert "ruff" in result.tools_run
-    assert "mypy" in result.tools_run
+    assert "ty" in result.tools_run
     assert "pytest" in result.tools_run
+
+
+def test_validate_in_temp_checks_generated_signatures(
+    test_domain_config: DomainConfig,
+) -> None:
+    """Strict domains require annotations on a generated public function."""
+    test_domain_config.doctest_strategy = "skip"
+    code = (
+        '"""Lesson."""\nfrom __future__ import annotations\n\n'
+        'def take(value):\n    """Return a value."""\n    return value\n'
+    )
+    relaxed = validate_in_temp(code, test_domain_config)
+    assert relaxed.is_valid, relaxed.errors
+    test_domain_config.strict_mypy = True
+    strict = validate_in_temp(code, test_domain_config)
+    assert not strict.is_valid
+    assert any("ANN001" in error for error in strict.errors)
 
 
 def test_validate_in_temp_syntax_error() -> None:
