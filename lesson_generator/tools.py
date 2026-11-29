@@ -174,7 +174,7 @@ def validate_in_temp(code: str, config: DomainConfig) -> ValidationResult:
     """Validate generated code in a temporary directory.
 
     Runs the full quality pipeline: syntax check, ``ruff format``
-    (normalization), ``ruff check``, ``mypy``, and ``pytest
+    (normalization), ``ruff check``, ``ty check``, and ``pytest
     --doctest-modules``.  Normalized code (after ``ruff format``) is
     returned in :attr:`ValidationResult.normalized_code` when formatting
     changed the input.
@@ -184,7 +184,7 @@ def validate_in_temp(code: str, config: DomainConfig) -> ValidationResult:
     code : str
         Python source code to validate.
     config : DomainConfig
-        Domain configuration (controls mypy strictness and doctest
+        Domain configuration (controls signature checks and doctest
         strategy).
 
     Returns
@@ -232,10 +232,14 @@ def validate_in_temp(code: str, config: DomainConfig) -> ValidationResult:
         if formatted != code:
             normalized_code = formatted
 
-        # --- ruff check ---
+        ruff_args = [sys.executable, "-m", "ruff", "check"]
+        if config.strict_mypy:
+            ruff_args.extend(["--extend-select", "ANN"])
+        else:
+            ruff_args.extend(["--extend-per-file-ignores", "lesson.py:ANN"])
         try:
             ruff_result = subprocess.run(
-                [sys.executable, "-m", "ruff", "check", str(tmp_path)],
+                [*ruff_args, str(tmp_path)],
                 capture_output=True,
                 text=True,
                 timeout=120,
@@ -255,21 +259,33 @@ def validate_in_temp(code: str, config: DomainConfig) -> ValidationResult:
                 msg = f"{msg}\nstderr: {ruff_result.stderr.strip()}"
             errors.append(f"ruff: {msg}")
 
-        # --- mypy ---
+        ty_args = [
+            sys.executable,
+            "-m",
+            "ty",
+            "check",
+            "--project",
+            tmpdir,
+            "--python",
+            sys.executable,
+            "--output-format",
+            "concise",
+        ]
         if config.strict_mypy:
-            mypy_args = [
-                sys.executable,
-                "-m",
-                "mypy",
-                "--strict",
-                str(tmp_path),
-            ]
-        else:
-            mypy_args = [sys.executable, "-m", "mypy", str(tmp_path)]
-
+            ty_args.extend(
+                [
+                    "--error",
+                    "missing-type-argument",
+                    "--error",
+                    "unsound-return",
+                    "--error",
+                    "dynamic-function-decorator-return",
+                    "--error-on-warning",
+                ]
+            )
         try:
-            mypy_result = subprocess.run(
-                mypy_args,
+            ty_result = subprocess.run(
+                [*ty_args, str(tmp_path)],
                 capture_output=True,
                 text=True,
                 timeout=120,
@@ -278,16 +294,16 @@ def validate_in_temp(code: str, config: DomainConfig) -> ValidationResult:
         except subprocess.TimeoutExpired:
             return ValidationResult(
                 is_valid=False,
-                errors=[*errors, "mypy: timed out after 120s"],
-                tools_run=[*tools_run, "mypy"],
+                errors=[*errors, "ty: timed out after 120s"],
+                tools_run=[*tools_run, "ty"],
                 normalized_code=normalized_code,
             )
-        tools_run.append("mypy")
-        if mypy_result.returncode != 0:
-            msg = mypy_result.stdout.strip()
-            if mypy_result.stderr.strip():
-                msg = f"{msg}\nstderr: {mypy_result.stderr.strip()}"
-            errors.append(f"mypy: {msg}")
+        tools_run.append("ty")
+        if ty_result.returncode != 0:
+            msg = ty_result.stdout.strip()
+            if ty_result.stderr.strip():
+                msg = f"{msg}\nstderr: {ty_result.stderr.strip()}"
+            errors.append(f"ty: {msg}")
 
         # --- pytest --doctest-modules ---
         if config.doctest_strategy != "skip":

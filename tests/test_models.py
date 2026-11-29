@@ -94,7 +94,7 @@ def test_validation_result_valid() -> None:
     """ValidationResult for valid code should have no errors."""
     result = ValidationResult(
         is_valid=True,
-        tools_run=["compile", "ruff", "mypy"],
+        tools_run=["compile", "ruff", "ty"],
     )
     assert result.is_valid
     assert result.errors == []

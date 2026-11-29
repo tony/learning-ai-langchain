@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import pathlib
 import sys
-import typing as t
 
 from dotenv import load_dotenv
 
@@ -89,9 +88,10 @@ def main() -> None:
         sys.exit(1)
 
     from lesson_generator.graph import create_lesson_graph
+    from lesson_generator.state import LessonGeneratorState
 
     graph = create_lesson_graph()
-    inputs: dict[str, t.Any] = {
+    inputs: LessonGeneratorState = {
         "topic": args.topic,
         "domain_name": args.domain,
         "max_iterations": args.max_retries,

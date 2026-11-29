@@ -26,7 +26,7 @@ dev = [
   "pytest",
   "pytest-asyncio",
   "ruff>=0.17.3",
-  "mypy",
+  "ty==0.0.113",
   "langgraph-cli[inmem]>=0.4.12",
 ]
 
@@ -37,13 +37,20 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["react_agent", "lesson_generator"]
 
-[tool.mypy]
-strict = true
-python_version = "3.13"
-files = [
-  "react_agent",
-  "lesson_generator",
-]
+[tool.uv.exclude-newer-package]
+ty = false
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+include = ["lesson_generator", "react_agent", "tests"]
+
+[tool.ty.rules]
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+unsound-return = "error"
 
 [tool.ruff]
 target-version = "py313"
@@ -53,6 +60,7 @@ target-version = "py313"
 # set, and an explicit `select` would replace it rather than extend it.
 # `extend-select` layers this project's additional linters on top.
 extend-select = [
+  "ANN", # Require annotated function signatures
   "E", # pycodestyle
   "F", # pyflakes
   "I", # isort

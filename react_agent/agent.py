@@ -7,6 +7,9 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import tool
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import create_react_agent
+from langgraph.prebuilt.chat_agent_executor import AgentState
+
+type ReactGraph = CompiledStateGraph[AgentState]
 
 
 @tool
@@ -30,7 +33,7 @@ def search(query: str) -> str:
 
 def create_agent(
     model: BaseChatModel | None = None,
-) -> CompiledStateGraph:  # type: ignore[type-arg]
+) -> ReactGraph:
     """Create a ReAct agent with the given model.
 
     Parameters
@@ -45,11 +48,11 @@ def create_agent(
         A compiled LangGraph agent.
     """
     if model is None:
-        model = ChatAnthropic(model="claude-sonnet-4-5")  # type: ignore[call-arg]
+        model = ChatAnthropic.model_validate({"model": "claude-sonnet-4-5"})
     return create_react_agent(model, [search])
 
 
-def create_react_graph() -> CompiledStateGraph:  # type: ignore[type-arg]
+def create_react_graph() -> ReactGraph:
     """Zero-arg factory for ``langgraph.json``.
 
     The LangGraph dev server classifies factory functions by parameter

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import re
 import typing as t
-from collections.abc import Callable
 
 from langchain_core.language_models import BaseChatModel
 
@@ -57,7 +56,15 @@ def _strip_code_fences(text: str) -> str:
     return stripped.strip()
 
 
-def load_context(state: LessonGeneratorState) -> dict[str, t.Any]:
+class LessonNode(t.Protocol):
+    """A graph node that receives named state and returns changed fields."""
+
+    def __call__(self, state: LessonGeneratorState) -> LessonGeneratorState:
+        """Return the state fields this node updates."""
+        ...
+
+
+def load_context(state: LessonGeneratorState) -> LessonGeneratorState:
     """Load template and existing lessons for the domain.
 
     Parameters
@@ -67,7 +74,7 @@ def load_context(state: LessonGeneratorState) -> dict[str, t.Any]:
 
     Returns
     -------
-    dict[str, Any]
+    LessonGeneratorState
         State updates: ``template_content``, ``existing_lessons``,
         ``iteration``, ``status``.
     """
@@ -84,7 +91,7 @@ def load_context(state: LessonGeneratorState) -> dict[str, t.Any]:
 
 def make_generate_node(
     model: BaseChatModel,
-) -> Callable[[LessonGeneratorState], dict[str, t.Any]]:
+) -> LessonNode:
     """Create the ``generate_lesson`` node bound to a specific model.
 
     Parameters
@@ -98,7 +105,7 @@ def make_generate_node(
         A graph node function.
     """
 
-    def generate_lesson(state: LessonGeneratorState) -> dict[str, t.Any]:
+    def generate_lesson(state: LessonGeneratorState) -> LessonGeneratorState:
         """Generate a Python lesson using the LLM."""
         config = get_domain(state["domain_name"])
         output_dir = resolve_output_dir(config, target_dir=state.get("target_dir"))
@@ -137,7 +144,7 @@ def make_generate_node(
     return generate_lesson
 
 
-def validate_lesson(state: LessonGeneratorState) -> dict[str, t.Any]:
+def validate_lesson(state: LessonGeneratorState) -> LessonGeneratorState:
     """Validate generated code in a temporary directory.
 
     If ``ruff format`` normalizes the code, the formatted version
@@ -151,13 +158,13 @@ def validate_lesson(state: LessonGeneratorState) -> dict[str, t.Any]:
 
     Returns
     -------
-    dict[str, Any]
+    LessonGeneratorState
         State updates: ``validation_ok``, ``validation_errors``,
         and optionally ``rendered_code`` (when formatting changed it).
     """
     config = get_domain(state["domain_name"])
     result = validate_in_temp(state["rendered_code"], config)
-    updates: dict[str, t.Any] = {
+    updates: LessonGeneratorState = {
         "validation_ok": result.is_valid,
         "validation_errors": result.errors,
     }
@@ -168,7 +175,7 @@ def validate_lesson(state: LessonGeneratorState) -> dict[str, t.Any]:
 
 def make_fix_node(
     model: BaseChatModel,
-) -> Callable[[LessonGeneratorState], dict[str, t.Any]]:
+) -> LessonNode:
     """Create the ``fix_lesson`` node bound to a specific model.
 
     Parameters
@@ -182,7 +189,7 @@ def make_fix_node(
         A graph node function.
     """
 
-    def fix_lesson(state: LessonGeneratorState) -> dict[str, t.Any]:
+    def fix_lesson(state: LessonGeneratorState) -> LessonGeneratorState:
         """Ask the LLM to fix validation errors in the code."""
         errors_str = "\n".join(state.get("validation_errors", []))
         chain = FIX_LESSON_PROMPT | model
@@ -202,7 +209,7 @@ def make_fix_node(
     return fix_lesson
 
 
-def write_output(state: LessonGeneratorState) -> dict[str, t.Any]:
+def write_output(state: LessonGeneratorState) -> LessonGeneratorState:
     """Write the validated lesson to the target directory.
 
     Parameters
@@ -212,7 +219,7 @@ def write_output(state: LessonGeneratorState) -> dict[str, t.Any]:
 
     Returns
     -------
-    dict[str, Any]
+    LessonGeneratorState
         State updates: ``output_path``, ``status``.
     """
     if not state.get("validation_ok"):
