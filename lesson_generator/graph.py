@@ -21,6 +21,9 @@ from lesson_generator.state import LessonGeneratorInput, LessonGeneratorState
 _RetryRoute = t.Literal["write_output", "fix_lesson"]
 
 
+type LessonGraph = CompiledStateGraph[LessonGeneratorState]
+
+
 def _should_retry(state: LessonGeneratorState) -> _RetryRoute:
     """Route after validation: retry, or write output.
 
@@ -43,7 +46,7 @@ def _should_retry(state: LessonGeneratorState) -> _RetryRoute:
 
 def _build_graph(
     model: BaseChatModel,
-) -> CompiledStateGraph:  # type: ignore[type-arg]
+) -> LessonGraph:
     """Compile the lesson generation pipeline with the given model.
 
     Parameters
@@ -61,9 +64,9 @@ def _build_graph(
 
     graph = StateGraph(LessonGeneratorState, input_schema=LessonGeneratorInput)
     graph.add_node("load_context", load_context)
-    graph.add_node("generate_lesson", generate_lesson)  # type: ignore[arg-type]
+    graph.add_node("generate_lesson", generate_lesson)
     graph.add_node("validate_lesson", validate_lesson)
-    graph.add_node("fix_lesson", fix_lesson)  # type: ignore[arg-type]
+    graph.add_node("fix_lesson", fix_lesson)
     graph.add_node("write_output", write_output)
 
     graph.add_edge(START, "load_context")
@@ -76,7 +79,7 @@ def _build_graph(
     return graph.compile()
 
 
-def create_lesson_graph() -> CompiledStateGraph:  # type: ignore[type-arg]
+def create_lesson_graph() -> LessonGraph:
     """Zero-arg factory for ``langgraph.json``.
 
     The LangGraph dev server classifies factory functions by parameter
@@ -89,5 +92,5 @@ def create_lesson_graph() -> CompiledStateGraph:  # type: ignore[type-arg]
     CompiledStateGraph
         Compiled LangGraph ready for invocation.
     """
-    model = ChatAnthropic(model="claude-sonnet-4-5")  # type: ignore[call-arg]
+    model = ChatAnthropic(model="claude-sonnet-4-5")
     return _build_graph(model)
