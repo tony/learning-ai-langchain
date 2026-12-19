@@ -21,6 +21,10 @@ langgraph-prebuilt = { path = "../../../study/ai-agents/langgraph/libs/prebuilt"
 langgraph-checkpoint = { path = "../../../study/ai-agents/langgraph/libs/checkpoint", editable = true }
 langgraph-sdk = { path = "../../../study/ai-agents/langgraph/libs/sdk-py", editable = true }
 
+[tool.uv.exclude-newer-package]
+# Adopt ruff releases immediately, bypassing the global cooldown.
+ruff = false
+
 [dependency-groups]
 dev = [
   "pytest",
